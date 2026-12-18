@@ -176,7 +176,10 @@ block_tag <- c(
   "section",
   "table",
   "ul",
-  "caption"
+  "caption",
+  "thead",
+  "tbody",
+  "tfoot"
 )
 
 table_tag <- c("tr", "td", "th")

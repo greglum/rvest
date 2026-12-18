@@ -61,6 +61,20 @@ test_that("handles table", {
   )
 
   expect_equal(html_text2(html), "a\tb\n1\t2\n2\t3")
+
+  html <- minimal_html(
+    "
+    <table>
+      <thead><tr><th>a<th>b</tr></thead>
+      <tbody>
+        <tr><td>1<td>2</tr>
+        <tr><td>2<td>3</tr>
+      </tbody>
+      <tfoot><tr><td>3<td>5</tr></tfoot>
+    </table>
+  "
+  )
+  expect_equal(html_text2(html), "a\tb\n1\t2\n2\t3\n3\t5")
 })
 
 test_that("handles mixed block as well as can be expected", {

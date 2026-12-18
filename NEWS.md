@@ -1,5 +1,7 @@
 # rvest (development version)
 
+* `html_text2()` now separates the rows and cells of tables that use `<thead>`, `<tbody>`, or `<tfoot>` (@greglum).
+
 # rvest 1.1.0
 
 ## Lifecycle changes
