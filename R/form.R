@@ -330,7 +330,7 @@ parse_select <- function(x) {
   attr <- as.list(xml2::xml_attrs(x))
   options <- parse_options(
     html_elements(x, "option"),
-    default_first = is_dropdown(x)
+    default_first = is_dropdown(x) && !is_disabled_select(x)
   )
 
   rvest_field(
@@ -348,6 +348,16 @@ is_dropdown <- function(x) {
   size <- xml2::xml_attr(x, "size")
   is_listbox <- grepl("^\\s*\\+?0*([2-9]|1[0-9])", size)
   !xml2::xml_has_attr(x, "multiple") && !is_listbox
+}
+
+is_disabled_select <- function(x) {
+  # Each first legend exempts the control from its own disabled fieldset only.
+  xml2::xml_find_lgl(
+    x,
+    "boolean(@disabled) or
+      count(ancestor::fieldset[@disabled]) >
+      count(ancestor::legend[not(preceding-sibling::legend)]/parent::fieldset[@disabled])"
+  )
 }
 
 parse_options <- function(options, default_first = FALSE) {

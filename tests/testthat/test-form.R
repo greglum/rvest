@@ -262,7 +262,11 @@ test_that("default drop-down option is submitted unless overridden", {
   html <- minimal_html(
     "<form action='/'>
        <select name='x'><option value='1'>a</option><option value='2'>b</option></select>
-       <input name='y' value='3'>
+       <select disabled name='off'><option>a</option></select>
+       <fieldset disabled>
+         <legend><select name='y'><option>3</option></select></legend>
+         <select name='off2'><option>b</option></select>
+       </fieldset>
      </form>"
   )
   form <- html_form(html)[[1]]
