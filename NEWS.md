@@ -1,5 +1,7 @@
 # rvest (development version)
 
+* `html_form()` now selects the first enabled option of a drop-down `<select>` when no option is explicitly selected, so `html_form_submit()` submits the same value as a browser (@greglum).
+
 # rvest 1.1.0
 
 ## Lifecycle changes

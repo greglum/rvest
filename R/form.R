@@ -328,7 +328,10 @@ parse_input <- function(x) {
 
 parse_select <- function(x) {
   attr <- as.list(xml2::xml_attrs(x))
-  options <- parse_options(html_elements(x, "option"))
+  options <- parse_options(
+    html_elements(x, "option"),
+    default_first = is_dropdown(x)
+  )
 
   rvest_field(
     type = "select",
@@ -338,7 +341,16 @@ parse_select <- function(x) {
     options = options$options
   )
 }
-parse_options <- function(options) {
+
+# A single select with a display size of 1. Like browsers, uses the leading
+# digits of `size`, and treats zero and invalid sizes as 1.
+is_dropdown <- function(x) {
+  size <- xml2::xml_attr(x, "size")
+  is_listbox <- grepl("^\\s*\\+?0*([2-9]|1[0-9])", size)
+  !xml2::xml_has_attr(x, "multiple") && !is_listbox
+}
+
+parse_options <- function(options, default_first = FALSE) {
   parse_option <- function(option) {
     name <- xml2::xml_text(option)
     list(
@@ -352,6 +364,14 @@ parse_options <- function(options) {
   value <- map_chr(parsed, "[[", "value")
   name <- map_chr(parsed, "[[", "name")
   selected <- map_lgl(parsed, "[[", "selected")
+
+  if (default_first && !any(selected)) {
+    disabled <- xml2::xml_find_lgl(
+      options,
+      "boolean(@disabled | parent::optgroup/@disabled)"
+    )
+    selected <- match(FALSE, disabled, nomatch = 0)
+  }
 
   list(
     value = value[selected],

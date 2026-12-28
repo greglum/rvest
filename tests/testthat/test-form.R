@@ -65,6 +65,35 @@ test_that("select values are inherited from names", {
   expect_equal(opts$options, c(x = "1", y = "y"))
 })
 
+test_that("drop-downs default to first enabled option", {
+  select_value <- function(options, attr = "") {
+    html <- minimal_html(paste0("<select ", attr, ">", options, "</select>"))
+    parse_select(html_element(html, "select"))$value
+  }
+
+  options <- "<option value='a'>A</option><option value='b'>B</option>"
+  expect_equal(select_value(options), "a")
+  expect_equal(select_value(options, "size='1'"), "a")
+  expect_equal(select_value(options, "size='x'"), "a")
+  expect_equal(select_value("<option value=''>Any</option><option>b"), "")
+  expect_equal(
+    select_value(
+      "<option disabled>a</option>
+       <optgroup disabled><option>b</option></optgroup>
+       <optgroup><option>c</option></optgroup>"
+    ),
+    "c"
+  )
+
+  expect_equal(select_value(""), character())
+  expect_equal(select_value("<option disabled>a</option>"), character())
+  expect_equal(select_value(options, "multiple"), character())
+  expect_equal(select_value(options, "size='2'"), character())
+  expect_equal(select_value(options, "size='10'"), character())
+
+  expect_equal(select_value("<option>a<option selected disabled>b"), "b")
+})
+
 test_that("parse_fields gets the button", {
   select <- minimal_html(
     '
@@ -227,6 +256,23 @@ test_that("unchecked checkboxes and radio buttons are not submitted", {
     submission_build_values(form),
     list(x = "2", y = "b", z = "on")
   )
+})
+
+test_that("default drop-down option is submitted unless overridden", {
+  html <- minimal_html(
+    "<form action='/'>
+       <select name='x'><option value='1'>a</option><option value='2'>b</option></select>
+       <input name='y' value='3'>
+     </form>"
+  )
+  form <- html_form(html)[[1]]
+  expect_equal(submission_build_values(form), list(x = "1", y = "3"))
+
+  form <- html_form_set(form, x = "2")
+  expect_equal(submission_build_values(form), list(x = "2", y = "3"))
+
+  form <- html_form_set(form, x = character())
+  expect_equal(submission_build_values(form), list(y = "3"))
 })
 
 test_that("preserves file upload objects", {
